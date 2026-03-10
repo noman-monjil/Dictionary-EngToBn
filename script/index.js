@@ -2,6 +2,18 @@ const CreateElement=(ar)=>{
     const element=ar.map((el)  => `<span class="btn">${el}</span>`)
     return (element.join(" "));
 };  
+//  spinner 
+const manageSpinner=(status)=>{
+    if(status==true)
+    {
+        document.getElementById("spinner").classList.remove("hidden")
+        document.getElementById("word-container").classList.add("hidden")
+    }else{
+         document.getElementById("spinner").classList.add("hidden")
+        document.getElementById("word-container").classList.remove("hidden")
+
+    }
+}
 
 const loadLesson = () => {
     fetch('https://openapi.programming-hero.com/api/levels/all') //promise of response
@@ -10,6 +22,7 @@ const loadLesson = () => {
 }
 
 const loadLevelWord = (id) => {
+    manageSpinner(true);
     const url = `https://openapi.programming-hero.com/api/level/${id}`
     fetch(url)
         .then(res => res.json())
@@ -24,7 +37,11 @@ const loadLevelWord = (id) => {
             displayLevelWords(data.data)
         })
 
-        // for button clicking bg color
+       
+
+
+}
+ // for button clicking bg color
         const removeACtivebtn=()=>{
 
             
@@ -33,9 +50,6 @@ const loadLevelWord = (id) => {
                 btn.classList.remove("active");
             })
         }
-
-
-}
 loadLesson()
 
 //word  details 
@@ -100,8 +114,10 @@ const displayLevelWords = (words) => {
            `
    
 
-       wordContainer.append(card)
+    //    wordContainer.append(card)
+           manageSpinner(false);
        return;
+       
       }
 
      // 2. get every word
@@ -132,6 +148,7 @@ const displayLevelWords = (words) => {
      })
     
 
+    manageSpinner(false);
 
 
 }
@@ -160,5 +177,23 @@ const displayLesson = (lessons) => {
 
 
 }
+
+
+document.getElementById("btn-search").addEventListener("click",()=>{
+    removeACtivebtn();
+    const input = document.getElementById("input-search");
+    const  searchValue=input.value.trim().toLowerCase();
+    console.log(searchValue);
+
+    fetch("https://openapi.programming-hero.com/api/words/all")
+    .then(res=>res.json())
+    .then(data=>{
+        const ALlWords=data.data;
+        const filterword=ALlWords.filter(word=>word.word.toLowerCase().includes(searchValue))
+        displayLevelWords(filterword);
+
+    })
+
+})
 
 
